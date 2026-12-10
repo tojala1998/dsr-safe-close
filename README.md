@@ -1,5 +1,7 @@
 # DSR Safe Close - Alt+F4 Saves First (Dark Souls Remastered DLL)
 
+![Alt-F4 Quit (with saving): Alt + F4 saves first, then closes](assets/cover.png)
+
 ## Description
 DSR Safe Close makes Alt+F4 (and the window's close button) safe in Dark Souls Remastered. Instead of killing the game mid-play, it asks the game to save, waits until your save file has really been written, and only then closes the game, the way Elden Ring and Dark Souls II behave. It usually takes about half a second. It runs inside your own game only, changes nothing on disk except your normal save, and nobody else needs it installed.
 
