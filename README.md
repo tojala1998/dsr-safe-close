@@ -3,15 +3,15 @@
 ## Description
 DSR Safe Close makes Alt+F4 (and the window's close button) safe in Dark Souls Remastered. Instead of killing the game mid-play, it asks the game to save, waits until your save file has really been written, and only then closes the game, the way Elden Ring and Dark Souls II behave. It usually takes about half a second. It runs inside your own game only, changes nothing on disk except your normal save, and nobody else needs it installed.
 
-> **Tested only on** the current Steam build of Dark Souls Remastered, 1.03.1 from October 2022 (SHA-1 `9150CC63C617332ED3C2C66E7566ED67E3292DA0`), with FPS Unlock v3.4.0 and Seamless Co-op v0.0.4, loaded through LazyLoader by Church Guard. **Offline use only.** Not tested online, on any other build, or with other mods. Using mods on FromSoftware's official servers is at your own risk. Back up your saves.
+> **Tested on** the Steam build of Dark Souls Remastered 1.03.1 from October 2022 (SHA-1 `9150CC63C617332ED3C2C66E7566ED67E3292DA0`), with FPS Unlock v3.4.0 and Seamless Co-op v0.0.4, loaded through LazyLoader by Church Guard. **Offline use only.** The DLL finds the game's save function by itself instead of needing one exact exe, so it is meant to work on other builds too, but that one build is the only one I could test. If it cannot find the function it does nothing and Alt+F4 behaves as normal. Not tested online or with other mods. Using mods on FromSoftware's official servers is at your own risk. Back up your saves.
 
 ## Installation instructions
 0. You need a DLL loader that loads files from a `dllMods` folder. [LazyLoader by Church Guard](https://www.nexusmods.com/darksouls3/mods/677) works: copy its `dinput8.dll`, `lazyLoad.ini` and a `dllMods` folder into the game's folder (next to `DarkSoulsRemastered.exe`). Skip this if you already have one set up.
-1. Download `DSR-Safe-Close-1.0.0.zip` from the [latest release](../../releases/latest) or from [Nexus Mods](https://www.nexusmods.com/darksoulsremastered/mods/1615), or take `DSR-SafeClose.dll` from the `dist` folder.
+1. Download `DSR-Safe-Close-1.1.0.zip` from the [latest release](../../releases/latest) or from [Nexus Mods](https://www.nexusmods.com/darksoulsremastered/mods/1615), or take `DSR-SafeClose.dll` from the `dist` folder.
 2. Copy `DSR-SafeClose.dll` into the game's `dllMods` folder.
 3. Start the game and load your character. Press Alt+F4 to try it.
 
-To check it works, open `DSR-SafeClose.log` next to `DarkSoulsRemastered.exe` after closing the game. You should see lines like `save verified; closing the game`.
+To check it works, open `DSR-SafeClose.log` next to `DarkSoulsRemastered.exe` after closing the game. You should see `found the game's save function` at startup and, after Alt+F4, lines like `save verified; closing the game`.
 To uninstall, delete `DSR-SafeClose.dll` from `dllMods` (and `DSR-SafeClose.log` if you like).
 
 **No loader?** Rename `DSR-SafeClose.dll` to `iphlpapi.dll` and put it next to `DarkSoulsRemastered.exe` instead. The game already loads that Windows library, and the file passes every one of its functions through to the real one, so nothing else changes. It does not use `dinput8.dll`, so it does not conflict with FPS Unlock, ReShade or Seamless Co-op. Use one way or the other, not both.
@@ -26,7 +26,7 @@ To uninstall, delete `DSR-SafeClose.dll` from `dllMods` (and `DSR-SafeClose.log`
 - Open source (MIT).
 
 ## Requirements
-- Steam version of Dark Souls Remastered, build 1.03.1 from October 2022 (`DarkSoulsRemastered.exe`, SHA-1 `9150CC63C617332ED3C2C66E7566ED67E3292DA0`). The DLL checks this at startup and does nothing on any other build (it writes a note to `DSR-SafeClose.log`).
+- Steam version of Dark Souls Remastered (`DarkSoulsRemastered.exe`). Tested on build 1.03.1 from October 2022 (SHA-1 `9150CC63C617332ED3C2C66E7566ED67E3292DA0`). At startup the DLL searches the running game for the save function's byte signature and uses it only if it finds exactly one match; otherwise it does nothing and writes a note to `DSR-SafeClose.log`.
 - [LazyLoader by Church Guard](https://www.nexusmods.com/darksouls3/mods/677) or another DLL loader that loads files from `dllMods`, or the `iphlpapi.dll` way above.
 
 ## Compatibility
@@ -38,15 +38,18 @@ To uninstall, delete `DSR-SafeClose.dll` from `dllMods` (and `DSR-SafeClose.log`
 Thanks to ChurchGuard for LazyLoader, which makes DLL mods like this one easy to install. Thanks to zofrea1 for the DS1 FPS Unlock, which the loader layout was tested with.
 
 ## How it works
-When the game window appears, the DLL wraps its window procedure. A close request (Alt+F4 is `SC_CLOSE`) is held back, and the game's own save function (the one boot-flow steps 59 and 74 of its Quit Game call) is called on the game's main thread. A timer then watches the save files' sizes and times. Once they have changed and then settled, it posts the same `WM_CLOSE` message the game itself posts at the end of Quit Game, and the game shuts down normally. The game's own close message is recognised by watching its `PostMessageW` and is let through untouched. Nothing on disk is modified.
+When the game window appears, the DLL finds the game's save function by searching the running game's code for its byte signature (addresses and structure offsets that change between builds are wildcards) and finds the `PostMessageW` import through the exe's import table. Then it wraps the window procedure. A close request (Alt+F4 is `SC_CLOSE`) is held back, and the game's own save function (the one boot-flow steps 59 and 74 of its Quit Game call) is called on the game's main thread. A timer then watches the save files' sizes and times. Once they have changed and then settled, it posts the same `WM_CLOSE` message the game itself posts at the end of Quit Game, and the game shuts down normally. The game's own close message is recognised by watching its `PostMessageW` and is let through untouched. Nothing on disk is modified.
 
 ## Known limits
-- Only that one Steam build (1.03.1, October 2022) is supported. If the game is ever patched, the DLL will do nothing (it logs a note) until it is updated; it can not harm the game or your save on a build it does not recognise.
+- Tested on one build only (1.03.1, October 2022). On another build the DLL should still find the save function, and if it cannot (or the signature matches more than one place) it does nothing, logs a note, and Alt+F4 works as usual. I could not test a second build, so if you try one, keep a backup of your save and check `DSR-SafeClose.log` for `found the game's save function`.
 - In the world the game does not report when a save is done, so "done" means your save file was written and stayed unchanged for 0.4 seconds.
 - The game's own shutdown takes a few seconds after the save (the audio may linger for about 4 seconds). That is the game, not this mod.
 - Offline use only. Using mods on FromSoftware's official servers is at your own risk.
 
 ## Changelog
+**1.1.0**
+- No longer tied to one exact exe: the save function is found by its byte signature and the PostMessageW import by name. If either cannot be found, the DLL does nothing and Alt+F4 behaves as normal. The log now says where the function was found.
+
 **1.0.0**
 - First release.
 
