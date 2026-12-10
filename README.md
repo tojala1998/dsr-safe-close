@@ -1,7 +1,7 @@
-# DSR Safe Close - Alt+F4 Saves First (Dark Souls Remastered DLL)
+# Alt-F4 Quit (with saving) - Alt+F4 Saves First (Dark Souls Remastered DLL)
 
 ## Description
-DSR Safe Close makes Alt+F4 (and the window's close button) safe in Dark Souls Remastered. Instead of killing the game mid-play, it asks the game to save, waits until your save file has really been written, and only then closes the game, the way Elden Ring and Dark Souls II behave. It usually takes about half a second. It runs inside your own game only, changes nothing on disk except your normal save, and nobody else needs it installed.
+Alt-F4 Quit (with saving) makes Alt+F4 (and the window's close button) safe in Dark Souls Remastered. Instead of killing the game mid-play, it asks the game to save, waits until your save file has really been written, and only then closes the game, the way Elden Ring and Dark Souls II behave. It usually takes about half a second. It runs inside your own game only, changes nothing on disk except your normal save, and nobody else needs it installed.
 
 ## Installation instructions
 0. You need a DLL loader that loads files from a `dllMods` folder. [LazyLoader by Church Guard](https://www.nexusmods.com/darksouls3/mods/677) works: copy its `dinput8.dll`, `lazyLoad.ini` and a `dllMods` folder into the game's folder (next to `DarkSoulsRemastered.exe`). Skip this if you already have one set up.
