@@ -3,6 +3,8 @@
 ## Description
 DSR Safe Close makes Alt+F4 (and the window's close button) safe in Dark Souls Remastered. Instead of killing the game mid-play, it asks the game to save, waits until your save file has really been written, and only then closes the game, the way Elden Ring and Dark Souls II behave. It usually takes about half a second. It runs inside your own game only, changes nothing on disk except your normal save, and nobody else needs it installed.
 
+> **Tested only on** the final Steam build of Dark Souls Remastered (SHA-1 `9150CC63C617332ED3C2C66E7566ED67E3292DA0`), with FPS Unlock v3.4.0 and Seamless Co-op v0.0.4, loaded through LazyLoader by Church Guard. **Offline use only.** Not tested online, on any other build, or with other mods. Using mods on FromSoftware's official servers is at your own risk. Back up your saves.
+
 ## Installation instructions
 0. You need a DLL loader that loads files from a `dllMods` folder. [LazyLoader by Church Guard](https://www.nexusmods.com/darksouls3/mods/677) works: copy its `dinput8.dll`, `lazyLoad.ini` and a `dllMods` folder into the game's folder (next to `DarkSoulsRemastered.exe`). Skip this if you already have one set up.
 1. Download `DSR-Safe-Close-1.0.0.zip` from the [latest release](../../releases/latest) or from [Nexus Mods](https://www.nexusmods.com/darksoulsremastered/mods/1615), or take `DSR-SafeClose.dll` from the `dist` folder.
