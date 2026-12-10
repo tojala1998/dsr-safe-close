@@ -3,7 +3,7 @@
 ## Description
 DSR Safe Close makes Alt+F4 (and the window's close button) safe in Dark Souls Remastered. Instead of killing the game mid-play, it asks the game to save, waits until your save file has really been written, and only then closes the game, the way Elden Ring and Dark Souls II behave. It usually takes about half a second. It runs inside your own game only, changes nothing on disk except your normal save, and nobody else needs it installed.
 
-> **Tested only on** the final Steam build of Dark Souls Remastered (SHA-1 `9150CC63C617332ED3C2C66E7566ED67E3292DA0`), with FPS Unlock v3.4.0 and Seamless Co-op v0.0.4, loaded through LazyLoader by Church Guard. **Offline use only.** Not tested online, on any other build, or with other mods. Using mods on FromSoftware's official servers is at your own risk. Back up your saves.
+> **Tested only on** the current Steam build of Dark Souls Remastered, 1.03.1 from October 2022 (SHA-1 `9150CC63C617332ED3C2C66E7566ED67E3292DA0`), with FPS Unlock v3.4.0 and Seamless Co-op v0.0.4, loaded through LazyLoader by Church Guard. **Offline use only.** Not tested online, on any other build, or with other mods. Using mods on FromSoftware's official servers is at your own risk. Back up your saves.
 
 ## Installation instructions
 0. You need a DLL loader that loads files from a `dllMods` folder. [LazyLoader by Church Guard](https://www.nexusmods.com/darksouls3/mods/677) works: copy its `dinput8.dll`, `lazyLoad.ini` and a `dllMods` folder into the game's folder (next to `DarkSoulsRemastered.exe`). Skip this if you already have one set up.
@@ -26,7 +26,7 @@ To uninstall, delete `DSR-SafeClose.dll` from `dllMods` (and `DSR-SafeClose.log`
 - Open source (MIT).
 
 ## Requirements
-- Steam version of Dark Souls Remastered, the final build (`DarkSoulsRemastered.exe`, SHA-1 `9150CC63C617332ED3C2C66E7566ED67E3292DA0`). The DLL checks this at startup and does nothing on any other build (it writes a note to `DSR-SafeClose.log`).
+- Steam version of Dark Souls Remastered, build 1.03.1 from October 2022 (`DarkSoulsRemastered.exe`, SHA-1 `9150CC63C617332ED3C2C66E7566ED67E3292DA0`). The DLL checks this at startup and does nothing on any other build (it writes a note to `DSR-SafeClose.log`).
 - [LazyLoader by Church Guard](https://www.nexusmods.com/darksouls3/mods/677) or another DLL loader that loads files from `dllMods`, or the `iphlpapi.dll` way above.
 
 ## Compatibility
@@ -41,7 +41,7 @@ Thanks to ChurchGuard for LazyLoader, which makes DLL mods like this one easy to
 When the game window appears, the DLL wraps its window procedure. A close request (Alt+F4 is `SC_CLOSE`) is held back, and the game's own save function (the one boot-flow steps 59 and 74 of its Quit Game call) is called on the game's main thread. A timer then watches the save files' sizes and times. Once they have changed and then settled, it posts the same `WM_CLOSE` message the game itself posts at the end of Quit Game, and the game shuts down normally. The game's own close message is recognised by watching its `PostMessageW` and is let through untouched. Nothing on disk is modified.
 
 ## Known limits
-- Only the final Steam build is supported.
+- Only that one Steam build (1.03.1, October 2022) is supported. If the game is ever patched, the DLL will do nothing (it logs a note) until it is updated; it can not harm the game or your save on a build it does not recognise.
 - In the world the game does not report when a save is done, so "done" means your save file was written and stayed unchanged for 0.4 seconds.
 - The game's own shutdown takes a few seconds after the save (the audio may linger for about 4 seconds). That is the game, not this mod.
 - Offline use only. Using mods on FromSoftware's official servers is at your own risk.
